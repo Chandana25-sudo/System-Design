@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>System Design Masterclass — Frontend to Full-Stack</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .nav-link.active { color: #fff; background-color: rgba(99,102,241,0.18); border-color: #6366f1; }
+  .mermaid-card svg { max-width: 100%; height: auto; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-300 antialiased">
+
+  <!-- Mobile top bar -->
+  <div class="lg:hidden sticky top-0 z-40 flex items-center justify-between bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="flex items-center gap-2">
+      <div class="h-7 w-7 rounded-lg bg-indigo-500 flex items-center justify-center text-xs font-bold text-white">SD</div>
+      <span class="font-semibold text-white text-sm">System Design Masterclass</span>
+    </div>
+    <button id="mobileNavToggle" class="text-slate-300 border border-slate-700 rounded-md px-3 py-1.5 text-xs">Modules ▾</button>
+  </div>
+  <nav id="mobileNav" class="lg:hidden hidden bg-slate-900 border-b border-slate-800 px-4 py-3 space-y-1 sticky top-[49px] z-30"></nav>
+
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 border-r border-slate-800 bg-slate-900/60 px-5 py-6">
+      <div class="flex items-center gap-2.5 mb-1">
+        <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-sm font-bold text-white shrink-0">SD</div>
+        <div>
+          <p class="text-white font-semibold text-sm leading-tight">System Design Masterclass</p>
+          <p class="text-slate-500 text-xs leading-tight">Frontend → Full-Stack</p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-4 mb-2 uppercase tracking-wider font-semibold">Modules</p>
+      <nav class="flex flex-col gap-1 text-sm" id="sidebarNav">
+        <a href="#module-1" class="nav-link flex items-start gap-3 rounded-lg border border-transparent px-3 py-2.5 text-slate-300 hover:bg-slate-800/60 transition">
+          <span class="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold text-indigo-300 border border-slate-700">01</span>
+          <span>The Big Picture<br/><span class="text-xs text-slate-500">Frontend → Backend → DB</span></span>
+        </a>
+        <a href="#module-2" class="nav-link flex items-start gap-3 rounded-lg border border-transparent px-3 py-2.5 text-slate-300 hover:bg-slate-800/60 transition">
+          <span class="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold text-indigo-300 border border-slate-700">02</span>
+          <span>Real-Time Comms<br/><span class="text-xs text-slate-500">WebSockets vs Webhooks</span></span>
+        </a>
+        <a href="#module-3" class="nav-link flex items-start gap-3 rounded-lg border border-transparent px-3 py-2.5 text-slate-300 hover:bg-slate-800/60 transition">
+          <span class="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold text-indigo-300 border border-slate-700">03</span>
+          <span>AWS Hosting<br/><span class="text-xs text-slate-500">EC2 vs Lambda</span></span>
+        </a>
+        <a href="#module-4" class="nav-link flex items-start gap-3 rounded-lg border border-transparent px-3 py-2.5 text-slate-300 hover:bg-slate-800/60 transition">
+          <span class="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold text-indigo-300 border border-slate-700">04</span>
+          <span>E2E Mental Models<br/><span class="text-xs text-slate-500">Scale, Cache, LB, Decouple</span></span>
+        </a>
+      </nav>
+      <div class="mt-auto pt-6 border-t border-slate-800">
+        <p class="text-xs text-slate-500">Tip: every module opens with a <span class="text-indigo-300 font-medium">Frontend Analogy</span> box that maps the backend concept to something you already know.</p>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 lg:ml-72 max-w-5xl mx-auto px-5 sm:px-8 py-10 space-y-24">
+
+      <header class="space-y-3 pb-6 border-b border-slate-800">
+        <p class="text-indigo-400 text-xs font-semibold uppercase tracking-widest">Staff Engineer Mentorship Series</p>
+        <h1 class="text-3xl sm:text-4xl font-bold text-white">From Frontend-Heavy to Full-Stack Systems Thinker</h1>
+        <p class="text-slate-400 max-w-3xl">You already think in components, props, state, and events. This guide reuses that intuition to explain how requests actually travel across a real system — the network hops, the servers, the databases, the caches, and the trade-offs behind hosting it all on AWS.</p>
+      </header>
+
+      <!-- ============ MODULE 1 ============ -->
+      <section id="module-1" class="space-y-8">
+        <div class="flex items-center gap-3">
+          <span class="h-9 w-9 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold flex items-center justify-center text-sm">01</span>
+          <h2 class="text-2xl font-bold text-white">The Big Picture: Frontend → Backend → Database</h2>
+        </div>
+
+        <p>Every app you've built is secretly the same three-layer machine, no matter how complex it looks:</p>
+
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="text-indigo-300 font-semibold text-sm mb-1">1. Frontend (Client)</p>
+            <p class="text-sm text-slate-400">React app running in the user's browser. Owns UI state, DOM events, and <code class="text-emerald-300">fetch</code>/<code class="text-emerald-300">axios</code> calls out to the network.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="text-indigo-300 font-semibold text-sm mb-1">2. Backend (Server)</p>
+            <p class="text-sm text-slate-400">Receives HTTP requests, runs business logic and auth checks, and is the <em>only</em> thing allowed to talk directly to the database.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="text-indigo-300 font-semibold text-sm mb-1">3. Database</p>
+            <p class="text-sm text-slate-400">Durable, persistent storage. Rows survive server restarts, deploys, and crashes — unlike React state, which vanishes on refresh.</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">Think of <code class="text-emerald-300">useState</code> as the database of the frontend world — except it's scoped to one component, in one browser tab, and disappears on refresh. The real database is the same idea zoomed out: shared, durable state that every user's frontend reads and writes to, through the backend acting as a gatekeeper (the backend is basically a very strict "setter function" that validates input before it's allowed to change shared state).</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">The request/response lifecycle</h3>
+        <p>Here's exactly what happens between a user clicking a button and seeing the result on screen:</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as React UI (Client)
+    participant GW as API Gateway / Load Balancer
+    participant API as Backend Server
+    participant DB as Database
+
+    User->>UI: Clicks "Save Order" button
+    UI->>UI: onClick handler fires -> setState(loading = true)
+    UI->>GW: fetch("/api/orders", POST, JSON body)
+    GW->>API: Forwards HTTPS request to a healthy server
+    API->>API: Validate payload + check auth token
+    API->>DB: INSERT INTO orders (...) VALUES (...)
+    DB-->>API: Returns new row / order id
+    API-->>GW: 201 Created + JSON response
+    GW-->>UI: Forwards HTTP response
+    UI->>UI: Promise resolves -> setState(order, loading = false)
+    UI-->>User: Re-renders UI with confirmation
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="font-semibold text-white text-sm mb-2">What you already know</p>
+            <ul class="text-sm text-slate-400 space-y-1.5 list-disc pl-4">
+              <li><code class="text-emerald-300">onClick</code> firing a handler = a DOM event, exactly like a webhook firing a callback.</li>
+              <li><code class="text-emerald-300">fetch()</code> = your app asking a stranger (the server) a question and awaiting an answer.</li>
+              <li><code class="text-emerald-300">setState</code> after the promise resolves = re-render, same as always.</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="font-semibold text-white text-sm mb-2">What's new on the backend</p>
+            <ul class="text-sm text-slate-400 space-y-1.5 list-disc pl-4">
+              <li>The "API Gateway / Load Balancer" is a traffic cop — it doesn't run your logic, it just routes the request to a healthy backend instance.</li>
+              <li>The backend never trusts the client — it re-validates everything, even if your frontend form already validated it.</li>
+              <li>The database query is the only step that's slow and stateful — everything else is comparatively instant.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 overflow-x-auto">
+          <p class="text-xs text-slate-500 mb-2 font-semibold uppercase tracking-wide">Same request, from the frontend's point of view</p>
+          <pre class="text-sm text-slate-300"><code>async function handleSaveOrder() {
+  setLoading(true);
+  const res = await fetch("/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items, total }),
+  });
+  const order = await res.json();
+  setOrder(order);
+  setLoading(false);
+}</code></pre>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-emerald-400 bg-emerald-950/20 p-5">
+          <p class="text-emerald-300 font-semibold text-sm mb-1.5">Key takeaways</p>
+          <ul class="text-sm text-slate-300 space-y-1 list-disc pl-4">
+            <li>Frontend owns <em>ephemeral</em> UI state; the backend + database own <em>durable, shared</em> state.</li>
+            <li>The backend is a gatekeeper — no client, however trusted, talks to the database directly.</li>
+            <li>Every network hop (client → gateway → server → DB → back) adds latency — this is why "avoid unnecessary round trips" is a system design mantra, same as "avoid unnecessary re-renders" is a frontend one.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ MODULE 2 ============ -->
+      <section id="module-2" class="space-y-8 pt-6 border-t border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="h-9 w-9 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold flex items-center justify-center text-sm">02</span>
+          <h2 class="text-2xl font-bold text-white">Real-Time Communication: WebSockets vs. Webhooks</h2>
+        </div>
+
+        <p>The request/response model in Module 1 has one big limitation: the server can never speak first. It can only reply when the client asks. Three patterns exist to work around that.</p>
+
+        <h3 class="text-lg font-semibold text-white">Pattern 0: Polling (the naive baseline)</h3>
+        <p class="text-sm text-slate-400">The client just asks over and over on a timer — like wrapping your <code class="text-emerald-300">fetch</code> call in <code class="text-emerald-300">setInterval</code>. Simple, but wasteful: most requests come back with "nothing new," yet you paid the full network round-trip anyway.</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+sequenceDiagram
+    participant C as Client (setInterval)
+    participant S as Server
+    C->>S: GET /notifications
+    S-->>C: 200 OK (empty - nothing new)
+    Note over C,S: wait 5 seconds...
+    C->>S: GET /notifications
+    S-->>C: 200 OK (empty - nothing new)
+    Note over C,S: wait 5 seconds...
+    C->>S: GET /notifications
+    S-->>C: 200 OK (1 new item!)
+          </div>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Pattern 1: WebSockets — a persistent, bidirectional pipe</h3>
+        <p class="text-sm text-slate-400">A WebSocket starts as a normal HTTP request, then "upgrades" into a long-lived TCP connection that stays open. Once open, <em>either side</em> can send a message at any time, with no new request needed. This is what powers chat apps, live dashboards, and collaborative editors.</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: HTTP Upgrade Request (handshake)
+    S-->>C: 101 Switching Protocols
+    Note over C,S: Persistent connection stays open
+    S-->>C: push: "new chat message"
+    C->>S: send: "user is typing..."
+    S-->>C: push: "user2 joined the room"
+          </div>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">A WebSocket is basically a shared <code class="text-emerald-300">EventEmitter</code> between the browser and the server. Instead of one component subscribing to another component's events, your client subscribes to server-pushed events — <code class="text-emerald-300">socket.on("message", cb)</code> feels exactly like <code class="text-emerald-300">element.addEventListener</code>, except the "element" lives on a different machine.</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Pattern 2: Webhooks — event-driven HTTP callbacks</h3>
+        <p class="text-sm text-slate-400">A webhook isn't a persistent connection at all — it's a plain HTTP <code class="text-emerald-300">POST</code> that <em>someone else's server</em> sends to a URL <em>you</em> exposed, whenever an event happens on their side. You register the URL once ("call me back at this endpoint"), then forget about it until it fires.</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+sequenceDiagram
+    participant Y as Your Backend
+    participant P as Stripe (3rd Party)
+    Y->>P: Create Payment Intent
+    Note over P: Customer pays on Stripe's hosted page
+    P->>Y: POST /webhooks/stripe (event: payment_succeeded)
+    Y-->>P: 200 OK (acknowledged)
+    Y->>Y: Mark order as "paid" in the database
+          </div>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">A webhook is a <strong>callback prop passed across the network</strong>. In React, you pass <code class="text-emerald-300">onSuccess={handlePaymentSuccess}</code> to a child component and it calls you back when done. A webhook is that same idea between two separate backend systems — "here's a URL, call it when you're done" — except the "prop" is a URL, and the "call" is an HTTP request instead of a JS function call.</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">When to use which</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="text-left px-4 py-3 font-semibold">Pattern</th>
+                <th class="text-left px-4 py-3 font-semibold">Direction</th>
+                <th class="text-left px-4 py-3 font-semibold">Best for</th>
+                <th class="text-left px-4 py-3 font-semibold">Avoid when</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 bg-slate-950/40">
+              <tr>
+                <td class="px-4 py-3 font-medium text-white">Polling</td>
+                <td class="px-4 py-3 text-slate-400">Client → Server, repeated</td>
+                <td class="px-4 py-3 text-slate-400">Low-frequency updates, quick prototypes</td>
+                <td class="px-4 py-3 text-slate-400">Real-time UX or high request volume</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-medium text-white">WebSockets</td>
+                <td class="px-4 py-3 text-slate-400">Bidirectional, persistent</td>
+                <td class="px-4 py-3 text-slate-400">Chat, live cursors, dashboards, multiplayer</td>
+                <td class="px-4 py-3 text-slate-400">Simple CRUD apps — adds real infra complexity</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-medium text-white">Webhooks</td>
+                <td class="px-4 py-3 text-slate-400">Server → Server, event-driven</td>
+                <td class="px-4 py-3 text-slate-400">3rd-party integrations (Stripe, GitHub, Slack)</td>
+                <td class="px-4 py-3 text-slate-400">Talking to your own frontend directly (use WS instead)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-emerald-400 bg-emerald-950/20 p-5">
+          <p class="text-emerald-300 font-semibold text-sm mb-1.5">Key takeaways</p>
+          <ul class="text-sm text-slate-300 space-y-1 list-disc pl-4">
+            <li>Polling: client keeps asking. WebSockets: connection stays open, either side can talk. Webhooks: no open connection at all, just an event-triggered HTTP callback.</li>
+            <li>WebSockets solve "the server needs to talk to <em>my own</em> frontend in real time." Webhooks solve "<em>another company's</em> backend needs to tell my backend something happened."</li>
+            <li>You can combine them: a webhook hits your backend, your backend then pushes that event to the browser over a WebSocket.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ MODULE 3 ============ -->
+      <section id="module-3" class="space-y-8 pt-6 border-t border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="h-9 w-9 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold flex items-center justify-center text-sm">03</span>
+          <h2 class="text-2xl font-bold text-white">AWS Hosting Architecture: EC2 vs. Lambda</h2>
+        </div>
+
+        <p>Once your backend code exists, it has to run <em>somewhere</em>, all the time, reliably. On AWS, the two dominant ways to host a web app's backend are EC2 (you manage servers) and Lambda (AWS manages servers, you just ship functions).</p>
+
+        <h3 class="text-lg font-semibold text-white">Option A: EC2 — the traditional server model</h3>
+        <p class="text-sm text-slate-400">EC2 gives you a virtual machine. You install Node/Python/Java on it, deploy your app, and it runs <em>continuously</em> — listening for requests 24/7, whether traffic is coming in or not. To handle more traffic, you run multiple EC2 instances behind a load balancer.</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+flowchart LR
+    Client1["React Client"] --> R53a["Route 53 DNS"]
+    R53a --> ALB["Application Load Balancer"]
+    ALB --> EC2A["EC2 Instance 1\n(Node app, always running)"]
+    ALB --> EC2B["EC2 Instance 2\n(Node app, always running)"]
+    ALB --> EC2C["EC2 Instance 3\n(Node app, always running)"]
+    EC2A --> RDS[("RDS - Postgres")]
+    EC2B --> RDS
+    EC2C --> RDS
+          </div>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Option B: Lambda — the serverless model</h3>
+        <p class="text-sm text-slate-400">Lambda has no "always-on" server at all. You upload a function. API Gateway sits in front and, on every incoming request, spins up (or reuses) a tiny container, runs your function once, returns the result, and can shut it back down. You never provision or patch a machine.</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+flowchart LR
+    Client2["React Client"] --> R53b["Route 53 DNS"]
+    R53b --> APIGW["API Gateway"]
+    APIGW --> L1["Lambda: getOrders()"]
+    APIGW --> L2["Lambda: createOrder()"]
+    APIGW --> L3["Lambda: authUser()"]
+    L1 --> DDB[("DynamoDB / RDS Proxy")]
+    L2 --> DDB
+    L3 --> DDB
+          </div>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">An EC2 app is like a long-running React app instance sitting in a browser tab — it holds state in memory between requests (in-memory caches, DB connection pools, etc.), same way your component keeps state alive across re-renders until you close the tab. A Lambda function is closer to a <strong>pure function / reducer</strong>: given an <code class="text-emerald-300">event</code> input, it returns an output and remembers nothing afterward — no in-memory state carries over reliably between invocations, just like a pure function shouldn't rely on anything outside its arguments.</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Pros and cons</h3>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="font-semibold text-white text-sm mb-2">EC2</p>
+            <p class="text-xs font-semibold text-emerald-400 mb-1">Pros</p>
+            <ul class="text-sm text-slate-400 space-y-1 list-disc pl-4 mb-3">
+              <li>Full control over runtime, OS, long-lived connections (great for WebSockets)</li>
+              <li>No cold starts — the process is already warm</li>
+              <li>Predictable cost at high, steady traffic</li>
+            </ul>
+            <p class="text-xs font-semibold text-rose-400 mb-1">Cons</p>
+            <ul class="text-sm text-slate-400 space-y-1 list-disc pl-4">
+              <li>You pay for idle time — the server runs even at 3am with zero traffic</li>
+              <li>You own patching, scaling policy, and capacity planning</li>
+              <li>Scaling up takes seconds-to-minutes, not milliseconds</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="font-semibold text-white text-sm mb-2">Lambda</p>
+            <p class="text-xs font-semibold text-emerald-400 mb-1">Pros</p>
+            <ul class="text-sm text-slate-400 space-y-1 list-disc pl-4 mb-3">
+              <li>Pay only per invocation/duration — nothing running, nothing billed</li>
+              <li>Scales instantly and automatically to huge traffic spikes</li>
+              <li>Zero server maintenance — AWS patches the underlying host</li>
+            </ul>
+            <p class="text-xs font-semibold text-rose-400 mb-1">Cons</p>
+            <ul class="text-sm text-slate-400 space-y-1 list-disc pl-4">
+              <li>Cold starts add latency when a function hasn't run recently</li>
+              <li>Hard limits (e.g. 15 min max execution) — bad for long-running work</li>
+              <li>Persistent connections (WebSockets) need extra plumbing (API Gateway WebSocket API + external state store)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-emerald-400 bg-emerald-950/20 p-5">
+          <p class="text-emerald-300 font-semibold text-sm mb-1.5">Key takeaways</p>
+          <ul class="text-sm text-slate-300 space-y-1 list-disc pl-4">
+            <li>EC2 = you manage a persistent server. Lambda = AWS manages ephemeral, stateless functions.</li>
+            <li>Rule of thumb: spiky/unpredictable traffic and simple request/response APIs → Lambda. Steady, high, or connection-heavy traffic (like WebSocket servers) → EC2 (or containers on ECS/EKS, which sit conceptually between the two).</li>
+            <li>Most real production systems mix both: Lambda for event-driven glue code, EC2/containers for the core always-on API.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ MODULE 4 ============ -->
+      <section id="module-4" class="space-y-8 pt-6 border-t border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="h-9 w-9 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold flex items-center justify-center text-sm">04</span>
+          <h2 class="text-2xl font-bold text-white">End-to-End System Design for Frontend Developers</h2>
+        </div>
+
+        <p>System design interviews feel intimidating because they zoom out from "one component" to "the whole system." But you already reason about trade-offs like this daily — you just do it inside a component tree. Here's the same mental model, applied one layer down.</p>
+
+        <div class="mermaid-card rounded-xl border border-slate-800 bg-slate-900 p-4 overflow-x-auto">
+          <div class="mermaid">
+flowchart TB
+    User["User Browser"] --> CDN["CDN Edge Cache\n(static JS/CSS/images)"]
+    CDN --> LB["Load Balancer"]
+    LB --> App1["App Server / Lambda"]
+    LB --> App2["App Server / Lambda"]
+    App1 --> Cache{"Redis Cache"}
+    App2 --> Cache
+    Cache -- cache miss --> DB[("Primary Database")]
+    App1 --> Queue[["Message Queue\n(SQS / Kafka)"]]
+    Queue --> Worker["Background Worker"]
+    Worker --> DB
+          </div>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Scale: vertical vs. horizontal</h3>
+        <p class="text-sm text-slate-400">"Scaling" just means "handle more users without falling over." There are two levers: make one machine bigger (<strong>vertical scaling</strong> — more CPU/RAM on the same server), or add more machines and split the work (<strong>horizontal scaling</strong> — the load balancer approach from Module 3). Horizontal is preferred at large scale because there's a hard ceiling on how big one machine can get, but it requires your app to be <em>stateless</em> — any server should be able to handle any request.</p>
+
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">Vertical scaling is like optimizing one component to render faster (memoization, fewer re-renders). Horizontal scaling is like splitting work across multiple Web Workers — more parallel workers, each doing a slice of the job, coordinated by a dispatcher (the load balancer).</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Caching: CDN vs. Redis</h3>
+        <p class="text-sm text-slate-400">Both caches exist to avoid redoing expensive work, but at different layers:</p>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="font-semibold text-white text-sm mb-1">CDN (e.g. CloudFront)</p>
+            <p class="text-sm text-slate-400">Caches <strong>static assets</strong> (JS bundles, CSS, images, sometimes fully static HTML) at edge locations physically close to the user, so requests never even reach your origin server. This is why your production build gets fingerprinted filenames — so the CDN can cache them forever without ever serving stale JS.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <p class="font-semibold text-white text-sm mb-1">Redis (in-memory data cache)</p>
+            <p class="text-sm text-slate-400">Caches <strong>dynamic data</strong> that's expensive to recompute — a DB query result, a computed feed, a session — in memory on the server side, shared across all app server instances. It's the backend's answer to "don't refetch/recompute what you just fetched a second ago."</p>
+          </div>
+        </div>
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">A CDN is like your browser's asset cache, just centrally managed and geographically distributed. Redis is the server-side equivalent of a <strong>React Query / SWR cache</strong> — except instead of being scoped to one user's browser tab, it's a shared cache that <em>every user's request</em> can hit, which is exactly why it lives on the server instead of the client.</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Load balancing</h3>
+        <p class="text-sm text-slate-400">A load balancer sits in front of multiple identical app servers and decides which one handles each incoming request (round-robin, least-connections, etc.). It also does health checks — if one server crashes, the load balancer just stops sending it traffic. This is what makes horizontal scaling actually work in practice.</p>
+
+        <h3 class="text-lg font-semibold text-white pt-2">Decoupling services with queues</h3>
+        <p class="text-sm text-slate-400">Not every action needs to finish before you respond to the user. Sending a confirmation email, generating a thumbnail, or recalculating analytics can happen <em>after</em> the response is already sent — by dropping a message on a queue (SQS/Kafka) and letting a separate background worker process it whenever it gets to it. This decouples "the part the user is waiting on" from "the part that can happen eventually."</p>
+
+        <div class="rounded-xl border-l-4 border-indigo-400 bg-indigo-950/30 p-5">
+          <p class="text-indigo-300 font-semibold text-sm mb-1.5">Frontend Analogy</p>
+          <p class="text-sm text-slate-300">This is identical to dispatching an action to a Redux/state-management middleware and not blocking the UI thread while it resolves — you fire the action, update the UI optimistically, and let a saga/thunk handle the slow part in the background. A message queue is that same "fire and don't block" idea, moved server-side and made durable (the job survives even if the worker crashes mid-task, since it's persisted on the queue).</p>
+        </div>
+
+        <h3 class="text-lg font-semibold text-white pt-2">A mental checklist for any system design question</h3>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+          <ol class="text-sm text-slate-300 space-y-2 list-decimal pl-4">
+            <li><strong>What's the request/response path?</strong> (Module 1) — who calls whom, and what's the shape of the data at each hop?</li>
+            <li><strong>Does anything need to be real-time?</strong> (Module 2) — if yes, WebSockets; if it's a 3rd party notifying you, webhooks.</li>
+            <li><strong>Is traffic steady or spiky?</strong> (Module 3) — steady/connection-heavy → servers/containers; spiky/event-driven → serverless.</li>
+            <li><strong>What's slow, and how do we avoid redoing it?</strong> (Module 4) — cache static assets at the CDN, cache hot dynamic data in Redis.</li>
+            <li><strong>What can happen "later" instead of "now"?</strong> (Module 4) — push it onto a queue so the user isn't stuck waiting.</li>
+            <li><strong>What happens when one piece fails?</strong> — load balancer reroutes around a dead server; a queue retries a failed job; this is the backend equivalent of an error boundary.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl border-l-4 border-emerald-400 bg-emerald-950/20 p-5">
+          <p class="text-emerald-300 font-semibold text-sm mb-1.5">Key takeaways</p>
+          <ul class="text-sm text-slate-300 space-y-1 list-disc pl-4">
+            <li>System design is component thinking, one layer down: instead of "which component owns this state," it's "which service owns this responsibility."</li>
+            <li>Caching has two flavors — CDN for static, Redis for dynamic — and both exist purely to skip redoing expensive work.</li>
+            <li>Decoupling (queues) is the backend version of "don't block the render" — separate what the user is waiting for from what can happen in the background.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer class="pt-10 border-t border-slate-800 text-center text-xs text-slate-500 pb-10">
+        System Design Masterclass — built for frontend engineers leveling up into full-stack systems thinking.
+      </footer>
+    </main>
+  </div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      darkMode: true,
+      background: '#0f172a',
+      primaryColor: '#1e293b',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#6366f1',
+      lineColor: '#818cf8',
+      secondaryColor: '#064e3b',
+      secondaryBorderColor: '#34d399',
+      tertiaryColor: '#1e293b',
+      noteBkgColor: '#1e293b',
+      noteTextColor: '#cbd5e1',
+      noteBorderColor: '#475569',
+      actorBkg: '#1e293b',
+      actorBorder: '#6366f1',
+      actorTextColor: '#e2e8f0',
+      signalColor: '#818cf8',
+      signalTextColor: '#cbd5e1',
+      fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    },
+    flowchart: { curve: 'basis' }
+  });
+
+  // Populate mobile nav from sidebar links
+  const sidebarLinks = document.querySelectorAll('#sidebarNav a');
+  const mobileNav = document.getElementById('mobileNav');
+  sidebarLinks.forEach(link => {
+    const clone = link.cloneNode(true);
+    clone.className = 'nav-link block rounded-lg border border-transparent px-3 py-2 text-sm text-slate-300 hover:bg-slate-800/60';
+    mobileNav.appendChild(clone);
+  });
+  document.getElementById('mobileNavToggle').addEventListener('click', () => {
+    mobileNav.classList.toggle('hidden');
+  });
+  mobileNav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) mobileNav.classList.add('hidden');
+  });
+
+  // Active section highlighting via IntersectionObserver
+  const sections = document.querySelectorAll('main section[id]');
+  const allNavLinks = document.querySelectorAll('.nav-link');
+  const setActive = (id) => {
+    allNavLinks.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+    });
+  };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) setActive(entry.target.id);
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
